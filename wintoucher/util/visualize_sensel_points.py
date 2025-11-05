@@ -3,8 +3,8 @@
 import sys
 import os
 from typing import List, Dict
-from . import sensel  # direct sensel API
-from . import sensel_touch_points as stp  # reuse device helpers
+import sensel  # direct sensel API
+import sensel_touch_points as stp  # reuse device helpers
 from PyQt5 import QtCore, QtGui, QtWidgets
 
 def clamp(value: float, low: float, high: float) -> float:
