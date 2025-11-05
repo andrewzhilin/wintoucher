@@ -19,8 +19,8 @@ def linear_map(value: float, in_min: float, in_max: float, out_min: float, out_m
 class SenselVisualizerWidget(QtWidgets.QWidget):
     def __init__(self, parent=None):
         super(SenselVisualizerWidget, self).__init__(parent)
-        self.setAttribute(QtCore.Qt.WA_TranslucentBackground, True)
-        self.setAttribute(QtCore.Qt.WA_NoSystemBackground, True)
+        self.setAttribute(QtCore.Qt.WidgetAttribute.WA_TranslucentBackground, True)
+        self.setAttribute(QtCore.Qt.WidgetAttribute.WA_NoSystemBackground, True)
         self.setAutoFillBackground(False)
 
         try:
@@ -46,11 +46,11 @@ class SenselVisualizerWidget(QtWidgets.QWidget):
         self._points = points
         self.update()
 
-    def paintEvent(self, event):
+    def paintEvent(self, a0):
         painter = QtGui.QPainter(self)
         painter.setRenderHint(QtGui.QPainter.Antialiasing, True)
 
-        painter.fillRect(self.rect(), QtCore.Qt.transparent)
+        painter.fillRect(self.rect(), QtCore.Qt.GlobalColor.transparent)
         painter.setPen(self._pen)
         painter.setBrush(self._brush)
         painter.setFont(self._font)
@@ -89,7 +89,7 @@ class SenselVisualizerWidget(QtWidgets.QWidget):
         border_pen = QtGui.QPen(QtGui.QColor(255, 0, 0))
         border_pen.setWidth(1)
         painter.setPen(border_pen)
-        painter.setBrush(QtCore.Qt.NoBrush)
+        painter.setBrush(QtCore.Qt.BrushStyle.NoBrush)
         painter.drawRect(QtCore.QRectF(0.5, 0.5, float(self.width()) - 1.0, float(self.height()) - 1.0))
 
 class SenselReader(QtCore.QObject):
@@ -101,7 +101,7 @@ class SenselReader(QtCore.QObject):
         self._handle = None
         self._frame = None
         self._timer = QtCore.QTimer(self)
-        self._timer.setTimerType(QtCore.Qt.PreciseTimer)
+        self._timer.setTimerType(QtCore.Qt.TimerType.PreciseTimer)
         self._timer.timeout.connect(self._poll)
 
     def start(self):
@@ -167,9 +167,10 @@ class MainWindow(QtWidgets.QMainWindow):
     def __init__(self):
         super(MainWindow, self).__init__()
         self.setWindowTitle("Sensel Points Visualizer")
-        self.setAttribute(QtCore.Qt.WA_TranslucentBackground, True)
-        self.setWindowFlag(QtCore.Qt.FramelessWindowHint, True)
-        self.setAttribute(QtCore.Qt.WA_NoSystemBackground, True)
+        self.setAttribute(QtCore.Qt.WidgetAttribute.WA_TranslucentBackground, True)
+        # use the WindowType enum to satisfy type checkers
+        self.setWindowFlag(QtCore.Qt.WindowType.FramelessWindowHint, True)
+        self.setAttribute(QtCore.Qt.WidgetAttribute.WA_NoSystemBackground, True)
 
         try:
             screen = QtWidgets.QApplication.primaryScreen()
@@ -187,11 +188,11 @@ class MainWindow(QtWidgets.QMainWindow):
 
         self._about_to_quit = False
 
-    def showEvent(self, event):
-        super(MainWindow, self).showEvent(event)
+    def showEvent(self, a0):
+        super(MainWindow, self).showEvent(a0)
         QtCore.QTimer.singleShot(0, self._reader.start)
 
-    def closeEvent(self, event):
+    def closeEvent(self, event): # type: ignore
         if self._about_to_quit:
             return super(MainWindow, self).closeEvent(event)
         event.ignore()
@@ -204,7 +205,7 @@ class MainWindow(QtWidgets.QMainWindow):
 
 def main():
     app = QtWidgets.QApplication(sys.argv)
-    app.setAttribute(QtCore.Qt.AA_UseDesktopOpenGL, True)
+    app.setAttribute(QtCore.Qt.AA_UseOpenGLES, True) # type: ignore
     window = MainWindow()
     window.show()
     sys.exit(app.exec_())
